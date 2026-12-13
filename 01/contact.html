@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Me | BamBam</title>
+    <link rel="stylesheet" href="sty.css">
+</head>
+<body>
+
+    <nav>
+        <h2>My Profile.</h2>
+        <div>
+            <a href="index.html">หน้าหลัก</a>
+            <a href="contact.html">ติดต่อฉัน</a>
+        </div>
+    </nav>
+
+    <section class="contact-container">
+        <h1>ติดต่อฉัน</h1>
+        <p>หากมีข้อสงสัยหรือสนใจติดต่อ สามารถกรอกข้อมูลด้านล่างได้เลย</p>
+
+        <form id="contactForm">
+
+            <label for="name">ชื่อ-นามสกุล</label>
+            <input type="text" id="name" placeholder="กรอกชื่อของคุณ"><br>
+
+            <label for="email">อีเมล</label>
+            <input type="email" id="email" placeholder="example@email.com"><br>
+
+            <label for="phone">เบอร์โทรศัพท์</label>
+            <input type="tel" id="phone" placeholder="กรอกเบอร์โทรศัพท์"><br>
+
+            <label for="subject">หัวข้อ</label>
+            <input type="text" id="subject" placeholder="หัวข้อที่ต้องการติดต่อ"><br>
+
+            <label for="message">ข้อความ</label><br>
+            <textarea id="message" rows="5"
+                placeholder="พิมพ์ข้อความของคุณ"></textarea>
+
+            <button type="submit" class="btn submit-btn">
+                ส่งข้อความ
+            </button>
+
+            <br>
+            <a href="index.html" class="back-link">← กลับหน้าหลัก</a>
+
+        </form>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
