@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Store</title>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .product-img { height: 150px; object-fit: cover; }
+        .price { color: #198754; font-weight: 700; font-size: 1.1rem; }
+        #cartTotal { font-size: 1.25rem; font-weight: 700; }
+    </style>
+    <script>
+        let products = [];
+        let cart = [];
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+            })[char]);
+        }
+
+        function submitForm() {
+            const name = document.getElementById('productName').value.trim();
+            const description = document.getElementById('productDescription').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const price = Number(document.getElementById('productPrice').value);
+            const imageFile = document.getElementById('productImage').files[0];
+            const active = document.getElementById('active').checked;
+
+            if (!name || !category || document.getElementById('productPrice').value === '' ||
+                !Number.isFinite(price) || price < 0) {
+                const toast = new bootstrap.Toast(document.getElementById('toast-container'));
+                toast.show();
+                return;
+            }
+
+            const saveProduct = (imageUrl) => {
+                products.push({
+                    id: Date.now() + Math.random(),
+                    name, description, category, price, active,
+                    imageUrl: imageUrl || ''
+                });
+
+                document.getElementById('productForm').reset();
+                displayProducts();
+            };
+
+            // Product image is optional. If no image is selected, use the default placeholder.
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = event => saveProduct(event.target.result);
+                reader.readAsDataURL(imageFile);
+            } else {
+                saveProduct('');
+            }
+        }
+
+        function displayProducts() {
+            const productList = document.getElementById('productList');
+            productList.innerHTML = '';
+
+            const searchQuery = document.getElementById('keyword').value.toLowerCase().trim();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+
+            const filteredProducts = products.filter(product => {
+                const matchesSearch =
+                    product.name.toLowerCase().includes(searchQuery) ||
+                    product.description.toLowerCase().includes(searchQuery) ||
+                    product.category.toLowerCase().includes(searchQuery);
+                const matchesCategory = !categoryFilter || product.category === categoryFilter;
+                return matchesSearch && matchesCategory;
+            });
+
+            if (filteredProducts.length === 0) {
+                productList.innerHTML = '<p class="text-muted mb-0">No products found.</p>';
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+                const item = document.createElement('div');
+                item.className = 'mb-3 col-12 col-md-6 col-lg-4';
+                const imageSource = product.imageUrl ||
+                    'https://placehold.co/400x200?text=No+Image';
+                item.innerHTML = `
+                    <div class="card h-100 shadow-sm">
+                        <img src="${imageSource}"
+                             class="card-img-top product-img" alt="Product image">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">${escapeHTML(product.name)}</h5>
+                            <p class="card-text">${escapeHTML(product.description || 'No description')}</p>
+                            <p class="mb-1"><small class="text-muted">
+                                ${escapeHTML(product.category)} · ${product.active ? 'Active' : 'Inactive'}
+                            </small></p>
+                            <p class="price mb-3">฿${product.price.toLocaleString('th-TH', {minimumFractionDigits: 2})}</p>
+                            <button class="btn btn-primary mt-auto" type="button"
+                                    onclick="addToCart('${product.id}')">
+                                <i class="bi bi-cart-plus"></i> Add to cart
+                            </button>
+                        </div>
+                    </div>`;
+                productList.appendChild(item);
+            });
+        }
+
+        function addToCart(id) {
+            const product = products.find(item => String(item.id) === String(id));
+            if (!product) return;
+
+            const cartItem = cart.find(item => String(item.id) === String(id));
+            if (cartItem) cartItem.quantity += 1;
+            else cart.push({ ...product, quantity: 1 });
+            displayCart();
+        }
+
+        function changeQuantity(id, amount) {
+            const item = cart.find(product => String(product.id) === String(id));
+            if (!item) return;
+            item.quantity += amount;
+            if (item.quantity <= 0) cart = cart.filter(product => String(product.id) !== String(id));
+            displayCart();
+        }
+
+        function displayCart() {
+            const cartList = document.getElementById('cartList');
+            cartList.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '<p class="text-muted mb-0">Your cart is empty.</p>';
+            } else {
+                cart.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'd-flex flex-wrap justify-content-between align-items-center border-bottom py-2 gap-2';
+                    row.innerHTML = `
+                        <div>
+                            <strong>${escapeHTML(item.name)}</strong>
+                            <div class="text-muted small">฿${item.price.toLocaleString('th-TH', {minimumFractionDigits: 2})} × ${item.quantity}</div>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Change quantity">
+                            <button class="btn btn-outline-secondary" onclick="changeQuantity('${item.id}', -1)" aria-label="Decrease quantity">−</button>
+                            <button class="btn btn-outline-secondary" disabled>${item.quantity}</button>
+                            <button class="btn btn-outline-secondary" onclick="changeQuantity('${item.id}', 1)" aria-label="Increase quantity">+</button>
+                        </div>`;
+                    cartList.appendChild(row);
+                });
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            document.getElementById('cartTotal').textContent =
+                '฿' + total.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('cartCount').textContent =
+                cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+    </script>
+</head>
+<body>
+    <div class="container py-4">
+        <h2 class="mb-3">Product Store</h2>
+
+        <button class="btn btn-secondary" type="button"
+                data-bs-toggle="collapse" data-bs-target="#productForm"
+                aria-expanded="false" aria-controls="productForm">
+            <i class="bi bi-plus-circle"></i> Add Product
+        </button>
+
+        <form id="productForm" class="collapse mt-3 border rounded p-3">
+            <div class="mb-3">
+                <label for="productName" class="form-label">Product Name:</label>
+                <input type="text" name="productName" id="productName" required class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="productDescription" class="form-label">Product Description:</label>
+                <textarea name="productDescription" id="productDescription" class="form-control" rows="3"></textarea>
+                <div class="form-text">Please enter a brief description of the product.</div>
+            </div>
+            <div class="mb-3">
+                <label for="productCategory" class="form-label">Product Category:</label>
+                <select name="productCategory" id="productCategory" class="form-select" required>
+                    <option value="">Select a category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Books">Books</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="productImage" class="form-label">Product Image (Optional):</label>
+                <input type="file" name="productImage" id="productImage"
+                       class="form-control" accept="image/*">
+                <div class="form-text">You can choose an image or leave this field empty.</div>
+            </div>
+            <div class="mb-3">
+                <label for="productPrice" class="form-label">Price (฿):</label>
+                <input type="number" name="productPrice" id="productPrice" class="form-control"
+                       min="0" step="0.01" required placeholder="Enter product price">
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="active" id="active">
+                <label class="form-check-label" for="active">Active</label>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="submitForm()">Submit</button>
+        </form>
+
+        <div class="row mt-4">
+            <div class="col-12 border rounded p-3">
+                <div class="row g-2">
+                    <div class="col-12 col-md-7">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="keyword"
+                                   placeholder="Search products..." oninput="displayProducts()">
+                            <button class="btn btn-outline-secondary" type="button" onclick="displayProducts()">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <select id="categoryFilter" class="form-select" onchange="displayProducts()">
+                            <option value="">All categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Books">Books</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 border rounded p-3">
+            <h5>Products:</h5>
+            <div id="productList" class="row">
+                <p class="text-muted mb-0">No products found.</p>
+            </div>
+        </div>
+
+        <div class="mt-4 border rounded p-3">
+            <h5><i class="bi bi-cart3"></i> Cart (<span id="cartCount">0</span>)</h5>
+            <div id="cartList">
+                <p class="text-muted mb-0">Your cart is empty.</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
+                <strong>Total:</strong>
+                <span id="cartTotal" class="text-success">฿0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div class="toast" role="alert" id="toast-container">
+            <div class="toast-header">
+                <h5 class="me-auto mb-0">Notify!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">Please enter all required fields and a valid price.</div>
+        </div>
+    </div>
+</body>
+</html>
