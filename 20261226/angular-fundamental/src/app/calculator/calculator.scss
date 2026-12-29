@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  max-width: 400px;
+  margin: 24px auto;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+fieldset {
+  border: none;
+  border-radius: 16px;
+  padding: 24px;
+  background: #fff0f5;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 16px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #c2497a;
+}
+
+fieldset div {
+  clear: both;
+  margin-bottom: 12px;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #f8bbd0;
+  border-radius: 8px;
+}
+
+input:focus {
+  outline: 2px solid #f48fb1;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  color: #5c1a35;
+  font-weight: bold;
+  background: #ffc1d6;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ffa6c4;
+}
+
+.error {
+  color: #dc2626;
+}
